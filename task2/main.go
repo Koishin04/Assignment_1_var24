@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sort"
 
-	"task2/catalog"
+	"github.com/Koishin04/ap1-assignment1/task2/catalog"
 )
 
 func main() {

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"task1/isbn"
+	"github.com/Koishin04/ap1-assignment1/task1/isbn"
 )
 
 func main() {
