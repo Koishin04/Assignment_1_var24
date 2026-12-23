@@ -1,0 +1,69 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"sort"
+
+	"task2/catalog"
+)
+
+func main() {
+	var store catalog.Store = catalog.NewMemoryStore()
+
+	tags := []string{"go", "beginner"}
+	books := []catalog.Book{
+		{Title: "The Gopher’s Handbook", Author: "A. Gopher", Year: 2026, Tags: tags},
+		{Title: "Web Apps with Gin", Author: "D. Coder", Year: 2024, Tags: []string{"go", "web"}},
+		{Title: "", Author: "Nobody", Year: 2020},
+		{Title: "Concurrency in Practice", Author: "A. Gopher", Year: 2019, Tags: []string{"go", "concurrency"}},
+		{Title: "SQL for Everyone", Author: "B. Data", Year: 2021, Tags: []string{"databases"}},
+	}
+
+	for _, b := range books {
+		id, err := store.Add(b)
+		if err != nil {
+			fmt.Println("error:", err)
+			continue
+		}
+		fmt.Println("added", id, b.Title)
+	}
+
+	tags[0] = "CHANGED"
+	fmt.Println("list:")
+	printBooks(store.List())
+
+	fmt.Println(`search "gopher":`)
+	printBooks(catalog.Search(store, "gopher"))
+
+	index := catalog.TagIndex(store)
+	tagNames := make([]string, 0, len(index))
+	for tag := range index {
+		tagNames = append(tagNames, tag)
+	}
+	sort.Strings(tagNames)
+	for _, tag := range tagNames {
+		fmt.Printf("tag %-11s %v\n", tag, index[tag])
+	}
+
+	fmt.Println("borrow 2:", catalog.Borrow(store, 2))
+	fmt.Println("borrow 2:", catalog.Borrow(store, 2))
+	fmt.Println("return 2:", catalog.Return(store, 2))
+	fmt.Println("delete 4:", store.Delete(4))
+	_, err := store.Get(4)
+	fmt.Printf("get 4: %v | is ErrNotFound: %t\n", err, errors.Is(err, catalog.ErrNotFound))
+	fmt.Println("borrow 9:", catalog.Borrow(store, 9))
+
+	fmt.Println("final list:")
+	printBooks(store.List())
+}
+
+func printBooks(books []catalog.Book) {
+	for _, b := range books {
+		status := "borrowed"
+		if b.Available {
+			status = "available"
+		}
+		fmt.Printf("  #%d %-24s %-11s %d %s %v\n", b.ID, b.Title, b.Author, b.Year, status, b.Tags)
+	}
+}
